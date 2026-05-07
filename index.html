@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Customer Support Chatbot</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(to right, #2c3e50, #4ca1af);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+
+    .chat-container {
+        width: 400px;
+        background: #fff;
+        border-radius: 15px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        overflow: hidden;
+    }
+
+    .header {
+        background: #2c3e50;
+        color: white;
+        padding: 15px;
+        text-align: center;
+        font-size: 18px;
+    }
+
+    .chat-box {
+        height: 400px;
+        padding: 10px;
+        overflow-y: auto;
+    }
+
+    .message {
+        margin: 10px 0;
+        padding: 10px;
+        border-radius: 10px;
+        max-width: 80%;
+    }
+
+    .bot {
+        background: #e3f2fd;
+        align-self: flex-start;
+    }
+
+    .user {
+        background: #c8e6c9;
+        align-self: flex-end;
+        margin-left: auto;
+    }
+
+    .input-box {
+        display: flex;
+        border-top: 1px solid #ccc;
+    }
+
+    input {
+        flex: 1;
+        padding: 10px;
+        border: none;
+        outline: none;
+    }
+
+    button {
+        padding: 10px 15px;
+        background: #2c3e50;
+        color: white;
+        border: none;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #1a252f;
+    }
+</style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="header">🔧 Alex - Tech Support</div>
+    <div class="chat-box" id="chatBox"></div>
+
+    <div class="input-box">
+        <input type="text" id="userInput" placeholder="Type your answer..." />
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+let step = 0;
+
+function addMessage(text, sender) {
+    let chatBox = document.getElementById("chatBox");
+    let msg = document.createElement("div");
+    msg.classList.add("message", sender);
+    msg.innerText = text;
+    chatBox.appendChild(msg);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function botQuestion() {
+    const questions = [
+        "Hello! I'm  Alex 😊 Is your power supply turned ON? (yes/no)",
+        "Great! Are all wires connected properly? (yes/no)",
+        "Is the LED connected correctly? (long leg positive) (yes/no)",
+        "Did you use a resistor in the circuit? (yes/no)"
+    ];
+
+    if (step < questions.length) {
+        setTimeout(() => addMessage(questions[step], "bot"), 500);
+    }
+}
+
+function sendMessage() {
+    let input = document.getElementById("userInput");
+    let userText = input.value.trim().toLowerCase();
+
+    if (userText === "") return;
+
+    addMessage(input.value, "user");
+    input.value = "";
+
+    setTimeout(() => processAnswer(userText), 500);
+}
+
+function processAnswer(answer) {
+    if (step === 0 && answer !== "yes") {
+        addMessage("🔧 Please turn ON the power supply and try again.", "bot");
+        return;
+    }
+
+    if (step === 1 && answer !== "yes") {
+        addMessage("🔧 Check all wire connections properly.", "bot");
+        return;
+    }
+
+    if (step === 2 && answer !== "yes") {
+        addMessage("🔧 Reverse the LED connection (long leg = positive).", "bot");
+        return;
+    }
+
+    if (step === 3 && answer !== "yes") {
+        addMessage("🔧 Add a resistor (220Ω–330Ω) to protect the LED.", "bot");
+        return;
+    }
+
+    step++;
+
+    if (step < 4) {
+        botQuestion();
+    } else {
+        addMessage("✅ Everything looks correct!", "bot");
+        addMessage("👉 Try replacing the LED or checking voltage.", "bot");
+        addMessage("😊 Glad I could help!", "bot");
+    }
+}
+
+// Start chatbot
+botQuestion();
+</script>
+
+</body>
+</html>
